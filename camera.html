@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Modo Câmera</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(to bottom right, #7FFFD4, #ADD8E6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    video {
+      width: 100%;
+      max-width: 400px;
+      border: 2px solid #00CED1;
+      border-radius: 10px;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #00CED1;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h2>Modo Câmera</h2>
+  <video id="localVideo" autoplay muted playsinline></video>
+  <button onclick="startCamera()">Iniciar Transmissão</button>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyC9pn0SdM9js26-p3omgeH0qyBCK-VVAzY",
+      authDomain: "sentinela-app-4d82e.firebaseapp.com",
+      databaseURL: "https://sentinela-app-4d82e-default-rtdb.firebaseio.com",
+      projectId: "sentinela-app-4d82e",
+      storageBucket: "sentinela-app-4d82e.appspot.com",
+      messagingSenderId: "352229950871",
+      appId: "1:352229950871:web:6dc4cbaa091734a128f0d2"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const roomRef = db.ref("webrtc-room");
+
+    let pc = new RTCPeerConnection();
+    let localStream;
+
+    window.onload = () => {
+      roomRef.set(null);
+    };
+
+    async function startCamera() {
+      localStream = await navigator.mediaDevices.getUserMedia({ video: true });
+      document.getElementById("localVideo").srcObject = localStream;
+      localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      roomRef.set({ offer: offer.toJSON() });
+
+      roomRef.on("value", async snapshot => {
+        const data = snapshot.val();
+        if (data && data.answer && !pc.currentRemoteDescription) {
+          await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+        }
+      });
+
+      pc.onicecandidate = event => {
+        if (event.candidate) {
+          db.ref("webrtc-room/cameraCandidate").push(event.candidate.toJSON());
+        }
+      };
+    }
+
+    window.addEventListener("beforeunload", () => {
+      db.ref("webrtc-room").set(null);
+    });
+  </script>
+</body>
+</html>

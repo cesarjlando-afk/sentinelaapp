@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Painel de Monitoramento</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom right, #7FFFD4, #ADD8E6);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .panel-container {
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 300px;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    button {
+      background-color: #00CED1;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 5px;
+      margin: 10px 0;
+      width: 100%;
+    }
+
+    button:hover {
+      background-color: #20B2AA;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel-container">
+    <h2>Escolha o modo</h2>
+    <button onclick="location.href='monitoramento.html'">Iniciar Monitoramento</button>
+    <button onclick="location.href='camera.html'">Modo Câmera</button>
+  </div>
+</body>
+</html>

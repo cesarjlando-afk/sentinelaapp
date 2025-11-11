@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Login para Monitoramento</title>
+  <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<meta name="theme-color" content="#00CED1">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom right, #7FFFD4, #ADD8E6);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 300px;
+    }
+
+    .input-group {
+      position: relative;
+      margin: 10px 0;
+    }
+
+    .input-group .icon {
+      position: absolute;
+      top: 50%;
+      left: 10px;
+      transform: translateY(-50%);
+      font-size: 18px;
+      color: #00CED1;
+    }
+
+    .input-group input {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 10px 10px 10px 35px;
+      font-size: 16px;
+      border: 2px solid #00CED1;
+      border-radius: 5px;
+      outline: none;
+    }
+
+    button {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: none;
+      background-color: #00CED1;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #20B2AA;
+    }
+
+    #google-login {
+      background-color: #4285F4;
+    }
+
+    #google-login:hover {
+      background-color: #357AE8;
+    }
+
+    #error-message {
+      color: red;
+      margin-top: 10px;
+    }
+
+    #mode-selection {
+      display: none;
+      flex-direction: column;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="login-container">
+    <h1>Login Monitoramento</h1>
+
+    <div class="input-group">
+      <span class="icon">👤</span>
+      <input type="text" id="username" placeholder="Usuário">
+    </div>
+
+    <div class="input-group">
+      <span class="icon">🔒</span>
+      <input type="password" id="password" placeholder="Senha">
+    </div>
+
+    <button onclick="loginManual()">Entrar</button>
+    <p>ou</p>
+    <button id="google-login">Entrar com Google</button>
+    <p id="error-message"></p>
+  </div>
+
+  <div class="container" id="mode-selection">
+    <h2>Escolha o modo</h2>
+    <button onclick="entrarMonitoramento()">Modo Espectador</button>
+    <button onclick="entrarCamera()">Modo Câmera</button>
+    <button onclick="logout()">Sair</button>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.3/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.3/firebase-auth-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyC9pn0SdM9js26-p3omgeH0qyBCK-VVAzY",
+      authDomain: "sentinela-app-4d82e.firebaseapp.com",
+      projectId: "sentinela-app-4d82e",
+      storageBucket: "sentinela-app-4d82e.appspot.com",
+      messagingSenderId: "352229950871",
+      appId: "1:352229950871:web:6dc4cbaa091734a128f0d2"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const provider = new firebase.auth.GoogleAuthProvider();
+
+    auth.onAuthStateChanged(user => {
+      if (user) mostrarModoSelecao();
+      else mostrarLogin();
+    });
+
+    document.getElementById("google-login").addEventListener("click", () => {
+      auth.signInWithPopup(provider)
+        .then(() => mostrarModoSelecao())
+        .catch(error => alert("Erro no login com Google: " + error.message));
+    });
+
+    function loginManual() {
+      const user = document.getElementById("username").value.trim().toLowerCase();
+      const pass = document.getElementById("password").value.trim();
+      const error = document.getElementById("error-message");
+
+      if (user === "cesar lando" && pass === "1210") {
+        mostrarModoSelecao();
+      } else {
+        error.textContent = "Usuário ou senha incorretos.";
+      }
+    }
+
+    function mostrarModoSelecao() {
+      document.getElementById("login-container").style.display = "none";
+      document.getElementById("mode-selection").style.display = "flex";
+    }
+
+    function mostrarLogin() {
+      document.getElementById("login-container").style.display = "block";
+      document.getElementById("mode-selection").style.display = "none";
+    }
+
+    function entrarMonitoramento() {
+      location.href = "monitoramento.html";
+    }
+
+    function entrarCamera() {
+      location.href = "camera.html";
+    }
+
+    function logout() {
+      auth.signOut().then(mostrarLogin);
+    }
+  </script>
+</body>
+</html>

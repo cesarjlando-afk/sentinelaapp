@@ -1,0 +1,22 @@
+{
+  "name": "Sentinela Monitoramento",
+  "short_name": "Sentinela",
+  "description": "Sistema de monitoramento por câmera e espectador em tempo real.",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#7FFFD4",
+  "theme_color": "#00CED1",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
